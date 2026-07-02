@@ -1,0 +1,1282 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>建築設計事務所 MINKA | 余白に、住まう。</title>
+<meta name="description" content="建築設計事務所 MINKA(ミンカ)。住宅から公共建築まで、余白と光と時間を設計する。東京・谷中の設計事務所の作品集と設計哲学、お問い合わせ。">
+<style>
+  /* ---------- Reset & Tokens ---------- */
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --paper: #f4f1ea;
+    --paper-deep: #ebe6db;
+    --ink: #22201c;
+    --ink-soft: #55504a;
+    --ink-faint: #8b857c;
+    --line: #d8d2c6;
+    --accent: #a05a3c;      /* 弁柄色 */
+    --accent-deep: #7c4028;
+    --serif: "Yu Mincho", "YuMincho", "Hiragino Mincho ProN", "Hiragino Mincho Pro", "Noto Serif JP", "HGS明朝E", serif;
+    --sans: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", "Noto Sans JP", sans-serif;
+    --ease: cubic-bezier(.22, .8, .3, 1);
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--serif);
+    font-feature-settings: "palt";
+    line-height: 2;
+    letter-spacing: .06em;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  ::selection { background: var(--accent); color: var(--paper); }
+
+  img, svg { display: block; }
+  a { color: inherit; text-decoration: none; }
+
+  /* 紙の質感(微細ノイズ) */
+  body::after {
+    content: "";
+    position: fixed; inset: 0;
+    pointer-events: none;
+    z-index: 999;
+    opacity: .5;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .025 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  .en {
+    font-family: Georgia, "Times New Roman", serif;
+    letter-spacing: .22em;
+    text-transform: uppercase;
+  }
+
+  /* ---------- Header ---------- */
+  header {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 22px clamp(20px, 5vw, 56px);
+    transition: background .5s var(--ease), box-shadow .5s var(--ease), padding .5s var(--ease);
+  }
+  header.scrolled {
+    background: rgba(244, 241, 234, .92);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    box-shadow: 0 1px 0 var(--line);
+    padding-top: 14px;
+    padding-bottom: 14px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+  }
+  .brand .mark {
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: .3em;
+  }
+  .brand .sub {
+    font-size: 11px;
+    color: var(--ink-faint);
+    letter-spacing: .18em;
+  }
+
+  nav.gnav { display: flex; gap: clamp(18px, 3vw, 40px); }
+  nav.gnav a {
+    font-size: 13px;
+    letter-spacing: .2em;
+    position: relative;
+    padding: 4px 0;
+  }
+  nav.gnav a::after {
+    content: "";
+    position: absolute;
+    left: 0; bottom: 0;
+    width: 100%; height: 1px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform .45s var(--ease);
+  }
+  nav.gnav a:hover::after { transform: scaleX(1); transform-origin: left; }
+
+  /* モバイルメニュー */
+  .menu-btn {
+    display: none;
+    background: none;
+    border: none;
+    cursor: pointer;
+    width: 44px; height: 44px;
+    position: relative;
+    z-index: 120;
+  }
+  .menu-btn span {
+    position: absolute;
+    left: 10px; right: 10px;
+    height: 1px;
+    background: var(--ink);
+    transition: transform .4s var(--ease), opacity .3s;
+  }
+  .menu-btn span:nth-child(1) { top: 17px; }
+  .menu-btn span:nth-child(2) { top: 26px; }
+  body.menu-open .menu-btn span:nth-child(1) { transform: translateY(4.5px) rotate(20deg); }
+  body.menu-open .menu-btn span:nth-child(2) { transform: translateY(-4.5px) rotate(-20deg); }
+
+  .drawer {
+    position: fixed;
+    inset: 0;
+    z-index: 110;
+    background: var(--paper);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 0 12vw;
+    gap: 8px;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity .5s var(--ease), visibility .5s;
+  }
+  body.menu-open .drawer { opacity: 1; visibility: visible; }
+  .drawer a {
+    font-size: 26px;
+    letter-spacing: .25em;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    transform: translateY(16px);
+    opacity: 0;
+    transition: transform .6s var(--ease), opacity .6s var(--ease);
+  }
+  .drawer a small { font-size: 11px; color: var(--ink-faint); letter-spacing: .3em; }
+  body.menu-open .drawer a { transform: translateY(0); opacity: 1; }
+  body.menu-open .drawer a:nth-child(1) { transition-delay: .10s; }
+  body.menu-open .drawer a:nth-child(2) { transition-delay: .18s; }
+  body.menu-open .drawer a:nth-child(3) { transition-delay: .26s; }
+  body.menu-open .drawer a:nth-child(4) { transition-delay: .34s; }
+
+  /* ---------- Hero ---------- */
+  .hero {
+    min-height: 100svh;
+    display: grid;
+    grid-template-columns: 1fr minmax(280px, 46vw);
+    align-items: stretch;
+    position: relative;
+  }
+
+  .hero-text {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 120px clamp(20px, 6vw, 80px) 80px;
+    position: relative;
+  }
+
+  .hero-copy {
+    writing-mode: vertical-rl;
+    font-size: clamp(34px, 5.2vw, 62px);
+    font-weight: 500;
+    letter-spacing: .28em;
+    line-height: 1.9;
+    height: min(58vh, 520px);
+    margin-left: auto;
+    margin-right: clamp(0px, 4vw, 60px);
+  }
+  .hero-copy .small { font-size: .42em; letter-spacing: .4em; color: var(--ink-soft); margin-top: 1.6em; }
+
+  .hero-copy .char {
+    display: inline-block;
+    opacity: 0;
+    transform: translateY(14px);
+    animation: charIn 1.1s var(--ease) forwards;
+  }
+  @keyframes charIn {
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .hero-meta {
+    position: absolute;
+    left: clamp(20px, 6vw, 80px);
+    bottom: 44px;
+    font-size: 11px;
+    color: var(--ink-faint);
+    letter-spacing: .25em;
+    line-height: 2.2;
+  }
+
+  .hero-art {
+    position: relative;
+    background: linear-gradient(160deg, #e7e1d4 0%, #ddd5c4 45%, #cfc5b0 100%);
+    overflow: hidden;
+  }
+  .hero-art svg { width: 100%; height: 100%; position: absolute; inset: 0; }
+
+  .hero-art .draw {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 1.2;
+    stroke-dasharray: 1200;
+    stroke-dashoffset: 1200;
+    animation: draw 3.2s var(--ease) .4s forwards;
+  }
+  .hero-art .draw.thin { stroke-width: .7; opacity: .55; animation-delay: 1s; }
+  .hero-art .draw.accent { stroke: var(--accent); animation-delay: 1.6s; }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+
+  .hero-art .sun {
+    opacity: 0;
+    animation: fadeIn 2s var(--ease) 2s forwards;
+  }
+  @keyframes fadeIn { to { opacity: 1; } }
+
+  .scroll-cue {
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    width: 1px;
+    height: 90px;
+    background: var(--ink-faint);
+    overflow: hidden;
+    z-index: 5;
+  }
+  .scroll-cue::after {
+    content: "";
+    position: absolute;
+    left: 0; top: -100%;
+    width: 100%; height: 100%;
+    background: var(--accent);
+    animation: cue 2.2s var(--ease) infinite;
+  }
+  @keyframes cue {
+    0% { top: -100%; }
+    55% { top: 0; }
+    100% { top: 100%; }
+  }
+
+  /* ---------- 共通セクション ---------- */
+  section { padding: clamp(90px, 14vw, 170px) clamp(20px, 6vw, 80px); position: relative; }
+  .inner { max-width: 1180px; margin: 0 auto; }
+
+  .sec-head { margin-bottom: clamp(48px, 7vw, 90px); display: flex; align-items: baseline; gap: 26px; flex-wrap: wrap; }
+  .sec-head .num { font-size: 12px; color: var(--accent); letter-spacing: .3em; }
+  .sec-head h2 { font-size: clamp(26px, 3.4vw, 40px); font-weight: 500; letter-spacing: .22em; }
+  .sec-head .en-label { font-size: 11px; color: var(--ink-faint); }
+  .sec-head::after {
+    content: "";
+    flex: 1;
+    min-width: 60px;
+    height: 1px;
+    background: var(--line);
+    align-self: center;
+  }
+
+  /* スクロール出現 */
+  .reveal {
+    opacity: 0;
+    transform: translateY(34px);
+    transition: opacity 1s var(--ease), transform 1s var(--ease);
+  }
+  .reveal.shown { opacity: 1; transform: translateY(0); }
+
+  /* ---------- Works ---------- */
+  #works { background: var(--paper); }
+
+  .works-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: clamp(28px, 4vw, 56px) clamp(24px, 3vw, 44px);
+  }
+
+  .work {
+    cursor: pointer;
+    display: block;
+  }
+  .work .thumb {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    background: var(--paper-deep);
+  }
+  .work .thumb svg {
+    width: 100%; height: 100%;
+    transition: transform 1.2s var(--ease);
+  }
+  .work:hover .thumb svg { transform: scale(1.05); }
+  .work .thumb::after {
+    content: "";
+    position: absolute; inset: 0;
+    border: 1px solid rgba(34, 32, 28, .12);
+    pointer-events: none;
+  }
+  .work .veil {
+    position: absolute; inset: 0;
+    background: var(--paper);
+    transform: scaleY(1);
+    transform-origin: top;
+    transition: transform 1.1s var(--ease);
+  }
+  .work.shown .veil { transform: scaleY(0); }
+
+  .work-cap {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-top: 16px;
+    gap: 12px;
+  }
+  .work-cap h3 { font-size: 17px; font-weight: 500; letter-spacing: .14em; }
+  .work-cap .tag { font-size: 11px; color: var(--ink-faint); letter-spacing: .2em; white-space: nowrap; }
+  .work-desc { font-size: 12.5px; color: var(--ink-soft); margin-top: 6px; line-height: 1.9; }
+  .work .more {
+    display: inline-block;
+    font-size: 11px;
+    letter-spacing: .25em;
+    color: var(--accent);
+    margin-top: 10px;
+    position: relative;
+    padding-right: 26px;
+  }
+  .work .more::after {
+    content: "";
+    position: absolute;
+    right: 0; top: 50%;
+    width: 18px; height: 1px;
+    background: var(--accent);
+    transition: width .4s var(--ease);
+  }
+  .work:hover .more::after { width: 26px; }
+
+  /* ---------- Work Modal ---------- */
+  .modal {
+    position: fixed; inset: 0;
+    z-index: 200;
+    display: grid;
+    place-items: center;
+    padding: 20px;
+    background: rgba(34, 32, 28, .55);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity .45s var(--ease), visibility .45s;
+  }
+  .modal.open { opacity: 1; visibility: visible; }
+  .modal-box {
+    background: var(--paper);
+    max-width: 760px;
+    width: 100%;
+    max-height: 86svh;
+    overflow-y: auto;
+    transform: translateY(24px);
+    transition: transform .5s var(--ease);
+  }
+  .modal.open .modal-box { transform: translateY(0); }
+  .modal-art { aspect-ratio: 16 / 9; overflow: hidden; }
+  .modal-art svg { width: 100%; height: 100%; }
+  .modal-body { padding: clamp(26px, 5vw, 48px); }
+  .modal-body .m-tag { font-size: 11px; color: var(--accent); letter-spacing: .3em; }
+  .modal-body h3 { font-size: clamp(22px, 3vw, 28px); font-weight: 500; letter-spacing: .18em; margin: 10px 0 18px; }
+  .modal-body p { font-size: 14px; color: var(--ink-soft); line-height: 2.2; }
+  .modal-spec {
+    margin-top: 26px;
+    border-top: 1px solid var(--line);
+    font-size: 12.5px;
+  }
+  .modal-spec div {
+    display: flex;
+    gap: 20px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .modal-spec dt { width: 6em; color: var(--ink-faint); letter-spacing: .15em; flex-shrink: 0; }
+  .modal-spec dd { color: var(--ink-soft); }
+  .modal-close {
+    margin-top: 30px;
+    background: none;
+    border: 1px solid var(--ink);
+    font-family: var(--serif);
+    font-size: 12px;
+    letter-spacing: .3em;
+    padding: 12px 40px 12px 44px;
+    cursor: pointer;
+    color: var(--ink);
+    transition: background .4s var(--ease), color .4s var(--ease);
+  }
+  .modal-close:hover { background: var(--ink); color: var(--paper); }
+
+  /* ---------- Philosophy ---------- */
+  #philosophy {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  #philosophy .sec-head h2 { color: var(--paper); }
+  #philosophy .sec-head::after { background: rgba(244, 241, 234, .2); }
+  #philosophy .sec-head .en-label { color: rgba(244, 241, 234, .45); }
+
+  .phi-lead {
+    max-width: 640px;
+    font-size: clamp(15px, 1.8vw, 17px);
+    line-height: 2.6;
+    color: rgba(244, 241, 234, .85);
+    margin-bottom: clamp(60px, 8vw, 110px);
+  }
+
+  .phi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1px;
+    background: rgba(244, 241, 234, .16);
+    border: 1px solid rgba(244, 241, 234, .16);
+  }
+  .phi-item {
+    background: var(--ink);
+    padding: clamp(34px, 4vw, 54px) clamp(26px, 3vw, 42px);
+    position: relative;
+    overflow: hidden;
+  }
+  .phi-item::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 30% 20%, rgba(160, 90, 60, .18), transparent 60%);
+    opacity: 0;
+    transition: opacity .8s var(--ease);
+  }
+  .phi-item:hover::before { opacity: 1; }
+  .phi-item .p-num { font-size: 11px; color: var(--accent); letter-spacing: .3em; }
+  .phi-item h3 {
+    font-size: 24px;
+    font-weight: 500;
+    letter-spacing: .3em;
+    margin: 18px 0 6px;
+  }
+  .phi-item .p-en { font-size: 10px; color: rgba(244, 241, 234, .4); margin-bottom: 20px; }
+  .phi-item p { font-size: 13.5px; line-height: 2.3; color: rgba(244, 241, 234, .72); }
+
+  .phi-quote {
+    margin-top: clamp(70px, 9vw, 120px);
+    text-align: center;
+  }
+  .phi-quote blockquote {
+    font-size: clamp(19px, 2.6vw, 27px);
+    letter-spacing: .2em;
+    line-height: 2.4;
+    font-weight: 400;
+  }
+  .phi-quote cite {
+    display: block;
+    margin-top: 26px;
+    font-style: normal;
+    font-size: 12px;
+    color: rgba(244, 241, 234, .5);
+    letter-spacing: .3em;
+  }
+
+  /* ---------- Profile strip ---------- */
+  .profile {
+    display: grid;
+    grid-template-columns: minmax(220px, 340px) 1fr;
+    gap: clamp(36px, 6vw, 90px);
+    align-items: center;
+  }
+  .profile-art {
+    aspect-ratio: 3 / 4;
+    background: linear-gradient(170deg, #ded7c8, #cdc3ad);
+    position: relative;
+    overflow: hidden;
+  }
+  .profile-art svg { width: 100%; height: 100%; }
+  .profile-text h3 { font-size: 22px; font-weight: 500; letter-spacing: .2em; margin-bottom: 8px; }
+  .profile-text .role { font-size: 12px; color: var(--accent); letter-spacing: .25em; margin-bottom: 26px; }
+  .profile-text p { font-size: 14px; color: var(--ink-soft); line-height: 2.3; margin-bottom: 1.4em; }
+  .profile-text .history {
+    font-size: 12px;
+    color: var(--ink-faint);
+    border-top: 1px solid var(--line);
+    padding-top: 18px;
+    line-height: 2.4;
+  }
+
+  /* ---------- Contact ---------- */
+  #contact { background: var(--paper-deep); }
+
+  .contact-wrap {
+    display: grid;
+    grid-template-columns: minmax(260px, 420px) 1fr;
+    gap: clamp(40px, 7vw, 100px);
+  }
+  .contact-info p { font-size: 14px; color: var(--ink-soft); line-height: 2.4; margin-bottom: 30px; }
+  .contact-info dl { font-size: 13px; }
+  .contact-info dl div {
+    display: flex;
+    gap: 18px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .contact-info dt { width: 7em; color: var(--ink-faint); letter-spacing: .2em; flex-shrink: 0; }
+  .contact-info dd { color: var(--ink-soft); }
+
+  form .row { margin-bottom: 26px; }
+  form label {
+    display: block;
+    font-size: 12px;
+    letter-spacing: .25em;
+    color: var(--ink-soft);
+    margin-bottom: 8px;
+  }
+  form label .req { color: var(--accent); font-size: 10px; margin-left: 8px; }
+  form input, form select, form textarea {
+    width: 100%;
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid var(--ink-faint);
+    font-family: var(--serif);
+    font-size: 15px;
+    color: var(--ink);
+    padding: 10px 2px;
+    border-radius: 0;
+    transition: border-color .4s var(--ease);
+  }
+  form input:focus, form select:focus, form textarea:focus {
+    outline: none;
+    border-bottom-color: var(--accent);
+  }
+  form textarea { resize: vertical; min-height: 120px; line-height: 1.9; }
+
+  .submit-btn {
+    background: var(--ink);
+    color: var(--paper);
+    border: 1px solid var(--ink);
+    font-family: var(--serif);
+    font-size: 13px;
+    letter-spacing: .35em;
+    padding: 16px 56px 16px 62px;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    transition: color .5s var(--ease);
+  }
+  .submit-btn::before {
+    content: "";
+    position: absolute; inset: 0;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform .5s var(--ease);
+    z-index: 0;
+  }
+  .submit-btn:hover::before { transform: scaleX(1); }
+  .submit-btn span { position: relative; z-index: 1; }
+
+  .form-done {
+    display: none;
+    padding: 40px 0;
+    font-size: 15px;
+    line-height: 2.4;
+    color: var(--ink-soft);
+  }
+  .form-done.visible { display: block; }
+  .form-done strong { display: block; font-size: 19px; letter-spacing: .2em; color: var(--ink); margin-bottom: 14px; font-weight: 500; }
+
+  /* ---------- Footer ---------- */
+  footer {
+    padding: 60px clamp(20px, 6vw, 80px) 36px;
+    background: var(--ink);
+    color: rgba(244, 241, 234, .6);
+  }
+  .foot-inner {
+    max-width: 1180px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
+  }
+  .foot-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+  .foot-brand .mark { font-size: 20px; letter-spacing: .35em; color: var(--paper); }
+  .foot-brand .sub { font-size: 10px; letter-spacing: .2em; margin-top: 6px; }
+  .foot-nav { display: flex; gap: 28px; font-size: 11px; letter-spacing: .25em; }
+  .foot-nav a { transition: color .4s; }
+  .foot-nav a:hover { color: var(--paper); }
+  .copyright {
+    font-size: 10px;
+    letter-spacing: .2em;
+    text-align: center;
+    border-top: 1px solid rgba(244, 241, 234, .12);
+    padding-top: 26px;
+    color: rgba(244, 241, 234, .4);
+  }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 860px) {
+    nav.gnav { display: none; }
+    .menu-btn { display: block; }
+
+    .hero { grid-template-columns: 1fr; grid-template-rows: 1fr auto; }
+    .hero-text { padding-top: 110px; min-height: 62svh; }
+    .hero-copy { height: min(46vh, 380px); margin-right: 6vw; }
+    .hero-art { min-height: 34svh; }
+    .hero-meta { bottom: 24px; }
+
+    .profile { grid-template-columns: 1fr; }
+    .profile-art { max-width: 320px; }
+    .contact-wrap { grid-template-columns: 1fr; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    html { scroll-behavior: auto; }
+    .reveal, .hero-copy .char { opacity: 1; transform: none; }
+    .hero-art .draw { stroke-dashoffset: 0; }
+    .work .veil { transform: scaleY(0); }
+  }
+</style>
+</head>
+<body>
+
+<header id="header">
+  <a class="brand" href="#top" aria-label="MINKA トップへ">
+    <span class="mark">MINKA</span>
+    <span class="sub">建築設計事務所</span>
+  </a>
+  <nav class="gnav" aria-label="グローバルナビゲーション">
+    <a href="#works">作品<span class="en" style="font-size:9px;color:var(--ink-faint);margin-left:6px;">Works</span></a>
+    <a href="#philosophy">哲学<span class="en" style="font-size:9px;color:var(--ink-faint);margin-left:6px;">Philosophy</span></a>
+    <a href="#office">事務所<span class="en" style="font-size:9px;color:var(--ink-faint);margin-left:6px;">Office</span></a>
+    <a href="#contact">問い合わせ<span class="en" style="font-size:9px;color:var(--ink-faint);margin-left:6px;">Contact</span></a>
+  </nav>
+  <button class="menu-btn" id="menuBtn" aria-label="メニューを開閉" aria-expanded="false">
+    <span></span><span></span>
+  </button>
+</header>
+
+<div class="drawer" id="drawer">
+  <a href="#works">作品 <small class="en">Works</small></a>
+  <a href="#philosophy">哲学 <small class="en">Philosophy</small></a>
+  <a href="#office">事務所 <small class="en">Office</small></a>
+  <a href="#contact">問い合わせ <small class="en">Contact</small></a>
+</div>
+
+<!-- ================= Hero ================= -->
+<section class="hero" id="top" style="padding:0;">
+  <div class="hero-text">
+    <h1 class="hero-copy" id="heroCopy">余白に、住まう。<span class="small">— 建築設計事務所 MINKA</span></h1>
+    <div class="hero-meta en">
+      Tokyo / Yanaka<br>
+      Architecture &amp; Design<br>
+      Since 2011
+    </div>
+  </div>
+  <div class="hero-art" aria-hidden="true">
+    <svg viewBox="0 0 600 800" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <linearGradient id="sunGrad" cx="50%" cy="50%">
+          <stop offset="0%" stop-color="#c8875f" stop-opacity=".8"/>
+          <stop offset="100%" stop-color="#c8875f" stop-opacity="0"/>
+        </linearGradient>
+      </defs>
+      <!-- 夕陽 -->
+      <circle class="sun" cx="430" cy="210" r="90" fill="url(#sunGrad)"/>
+      <circle class="sun" cx="430" cy="210" r="46" fill="#bf7a52" opacity=".65"/>
+      <!-- 地平線と建築の線画 -->
+      <path class="draw" d="M40 560 H560"/>
+      <path class="draw" d="M120 560 V330 L300 240 L480 330 V560"/>
+      <path class="draw thin" d="M120 330 H480"/>
+      <path class="draw thin" d="M170 560 V400 H270 V560"/>
+      <path class="draw thin" d="M330 560 V430 H430 V560 M330 495 H430"/>
+      <path class="draw thin" d="M300 240 V196"/>
+      <path class="draw accent" d="M90 560 V350 L300 245"/>
+      <!-- 縁側の柱 -->
+      <path class="draw thin" d="M60 620 H540 M100 620 V560 M220 620 V560 M340 620 V560 M460 620 V560"/>
+      <!-- 石 -->
+      <ellipse class="draw thin" cx="150" cy="680" rx="34" ry="12"/>
+      <ellipse class="draw thin" cx="240" cy="700" rx="20" ry="8"/>
+    </svg>
+  </div>
+  <div class="scroll-cue" aria-hidden="true"></div>
+</section>
+
+<!-- ================= Works ================= -->
+<section id="works">
+  <div class="inner">
+    <div class="sec-head reveal">
+      <span class="num">01</span>
+      <h2>作品</h2>
+      <span class="en en-label">Selected Works</span>
+    </div>
+
+    <div class="works-grid" id="worksGrid">
+
+      <article class="work reveal" data-work="0" tabindex="0" role="button" aria-label="回廊の家の詳細を見る">
+        <div class="thumb">
+          <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <rect width="400" height="300" fill="#ddd3bf"/>
+            <rect x="0" y="210" width="400" height="90" fill="#c9bda3"/>
+            <rect x="70" y="80" width="260" height="130" fill="#f0ebe0"/>
+            <rect x="70" y="80" width="260" height="14" fill="#3a352d"/>
+            <rect x="96" y="112" width="52" height="98" fill="#7d7462"/>
+            <rect x="174" y="112" width="52" height="98" fill="#efe3cd"/>
+            <rect x="252" y="112" width="52" height="98" fill="#7d7462"/>
+            <rect x="174" y="112" width="52" height="98" fill="none" stroke="#3a352d" stroke-width="1.4"/>
+            <line x1="200" y1="112" x2="200" y2="210" stroke="#3a352d" stroke-width="1"/>
+            <line x1="174" y1="161" x2="226" y2="161" stroke="#3a352d" stroke-width="1"/>
+            <circle cx="330" cy="46" r="18" fill="#bf7a52" opacity=".7"/>
+            <rect x="60" y="206" width="280" height="4" fill="#3a352d"/>
+          </svg>
+          <div class="veil"></div>
+        </div>
+        <div class="work-cap">
+          <h3>回廊の家</h3>
+          <span class="tag en">2024 / 京都</span>
+        </div>
+        <p class="work-desc">中庭を「口」の字に囲む回廊が、家族の距離をゆるやかに保つ住宅。</p>
+        <span class="more en">View</span>
+      </article>
+
+      <article class="work reveal" data-work="1" tabindex="0" role="button" aria-label="軒下の図書館の詳細を見る">
+        <div class="thumb">
+          <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <rect width="400" height="300" fill="#cfd6d2"/>
+            <rect x="0" y="220" width="400" height="80" fill="#aab3ac"/>
+            <polygon points="30,140 370,110 370,124 30,154" fill="#2f2b26"/>
+            <rect x="60" y="150" width="290" height="70" fill="#f2ede2"/>
+            <g fill="#5c5548">
+              <rect x="80" y="158" width="8" height="62"/>
+              <rect x="130" y="156" width="8" height="64"/>
+              <rect x="180" y="154" width="8" height="66"/>
+              <rect x="230" y="152" width="8" height="68"/>
+              <rect x="280" y="151" width="8" height="69"/>
+              <rect x="326" y="150" width="8" height="70"/>
+            </g>
+            <rect x="96" y="170" width="26" height="50" fill="#b98b5e" opacity=".85"/>
+            <rect x="196" y="166" width="26" height="54" fill="#8f9b8a" opacity=".85"/>
+            <rect x="296" y="163" width="22" height="57" fill="#b98b5e" opacity=".6"/>
+            <circle cx="70" cy="60" r="24" fill="#f4f1ea" opacity=".8"/>
+          </svg>
+          <div class="veil"></div>
+        </div>
+        <div class="work-cap">
+          <h3>軒下の図書館</h3>
+          <span class="tag en">2023 / 長野</span>
+        </div>
+        <p class="work-desc">9mの深い軒が縁側をつくる、まちに開かれた小さな公共図書館。</p>
+        <span class="more en">View</span>
+      </article>
+
+      <article class="work reveal" data-work="2" tabindex="0" role="button" aria-label="三層の茶室の詳細を見る">
+        <div class="thumb">
+          <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <rect width="400" height="300" fill="#e4ddcd"/>
+            <rect x="0" y="238" width="400" height="62" fill="#c4b699"/>
+            <rect x="150" y="60" width="100" height="178" fill="#f0ebe0" stroke="#3a352d" stroke-width="1.4"/>
+            <rect x="140" y="52" width="120" height="10" fill="#3a352d"/>
+            <rect x="144" y="112" width="112" height="6" fill="#3a352d"/>
+            <rect x="144" y="172" width="112" height="6" fill="#3a352d"/>
+            <rect x="166" y="70" width="68" height="36" fill="#d9c9a8"/>
+            <rect x="166" y="128" width="68" height="36" fill="#a05a3c" opacity=".75"/>
+            <rect x="166" y="188" width="68" height="42" fill="#d9c9a8"/>
+            <g stroke="#3a352d" stroke-width=".8" opacity=".7">
+              <line x1="166" y1="88" x2="234" y2="88"/>
+              <line x1="200" y1="70" x2="200" y2="106"/>
+              <line x1="166" y1="206" x2="234" y2="206"/>
+              <line x1="200" y1="188" x2="200" y2="230"/>
+            </g>
+            <path d="M60 238 Q80 200 74 168" fill="none" stroke="#6d7561" stroke-width="2"/>
+            <circle cx="72" cy="160" r="14" fill="#6d7561" opacity=".8"/>
+            <circle cx="318" cy="238" r="3" fill="#3a352d"/>
+            <circle cx="336" cy="234" r="5" fill="#3a352d" opacity=".6"/>
+          </svg>
+          <div class="veil"></div>
+        </div>
+        <div class="work-cap">
+          <h3>三層の茶室</h3>
+          <span class="tag en">2023 / 金沢</span>
+        </div>
+        <p class="work-desc">立体的に積んだ三つの茶席。都市の中に垂直の静けさをつくる。</p>
+        <span class="more en">View</span>
+      </article>
+
+      <article class="work reveal" data-work="3" tabindex="0" role="button" aria-label="白壁のアトリエの詳細を見る">
+        <div class="thumb">
+          <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <rect width="400" height="300" fill="#d8d8d2"/>
+            <rect x="0" y="228" width="400" height="72" fill="#b9b9ae"/>
+            <polygon points="70,228 70,120 200,64 330,120 330,228" fill="#f6f4ee" stroke="#3a352d" stroke-width="1.4"/>
+            <polygon points="70,120 200,64 330,120" fill="none" stroke="#3a352d" stroke-width="1.4"/>
+            <rect x="178" y="150" width="44" height="78" fill="#3a352d"/>
+            <rect x="104" y="150" width="34" height="34" fill="#9db1b3"/>
+            <rect x="262" y="150" width="34" height="34" fill="#9db1b3"/>
+            <circle cx="200" cy="108" r="16" fill="none" stroke="#3a352d" stroke-width="1.2"/>
+            <line x1="200" y1="92" x2="200" y2="124" stroke="#3a352d" stroke-width="1"/>
+            <line x1="184" y1="108" x2="216" y2="108" stroke="#3a352d" stroke-width="1"/>
+            <rect x="60" y="224" width="280" height="4" fill="#3a352d"/>
+          </svg>
+          <div class="veil"></div>
+        </div>
+        <div class="work-cap">
+          <h3>白壁のアトリエ</h3>
+          <span class="tag en">2022 / 東京</span>
+        </div>
+        <p class="work-desc">切妻の大屋根の下、光だけで満たした画家のための仕事場。</p>
+        <span class="more en">View</span>
+      </article>
+
+      <article class="work reveal" data-work="4" tabindex="0" role="button" aria-label="中庭のオフィスの詳細を見る">
+        <div class="thumb">
+          <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <rect width="400" height="300" fill="#d3cdbd"/>
+            <rect x="40" y="50" width="320" height="200" fill="#efe9db" stroke="#3a352d" stroke-width="1.4"/>
+            <rect x="140" y="110" width="120" height="90" fill="#8fa08b"/>
+            <rect x="140" y="110" width="120" height="90" fill="none" stroke="#3a352d" stroke-width="1.4"/>
+            <circle cx="185" cy="150" r="17" fill="#6d7561"/>
+            <rect x="182" y="150" width="6" height="34" fill="#5a4a38"/>
+            <g stroke="#3a352d" stroke-width=".8" opacity=".65">
+              <line x1="40" y1="90" x2="360" y2="90"/>
+              <line x1="40" y1="220" x2="360" y2="220"/>
+              <line x1="90" y1="50" x2="90" y2="250"/>
+              <line x1="310" y1="50" x2="310" y2="250"/>
+            </g>
+            <rect x="224" y="134" width="24" height="44" fill="#d9c9a8" opacity=".9"/>
+          </svg>
+          <div class="veil"></div>
+        </div>
+        <div class="work-cap">
+          <h3>中庭のオフィス</h3>
+          <span class="tag en">2021 / 福岡</span>
+        </div>
+        <p class="work-desc">執務空間の中心に木を植えた、呼吸するワークプレイス。</p>
+        <span class="more en">View</span>
+      </article>
+
+      <article class="work reveal" data-work="5" tabindex="0" role="button" aria-label="海辺の集会所の詳細を見る">
+        <div class="thumb">
+          <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <rect width="400" height="300" fill="#cdd8da"/>
+            <rect x="0" y="190" width="400" height="110" fill="#9fb4b8"/>
+            <path d="M0 190 Q100 182 200 190 T400 190 V300 H0 Z" fill="#8aa4aa" opacity=".7"/>
+            <polygon points="80,180 200,96 320,180" fill="#f2ede2" stroke="#3a352d" stroke-width="1.4"/>
+            <polygon points="66,182 200,88 334,182" fill="none" stroke="#3a352d" stroke-width="2"/>
+            <rect x="120" y="180" width="160" height="10" fill="#3a352d"/>
+            <rect x="150" y="132" width="100" height="48" fill="#d9c9a8" opacity=".9"/>
+            <line x1="200" y1="96" x2="200" y2="180" stroke="#3a352d" stroke-width="1"/>
+            <line x1="150" y1="156" x2="250" y2="156" stroke="#3a352d" stroke-width=".8"/>
+            <circle cx="76" cy="52" r="20" fill="#f4f1ea" opacity=".85"/>
+            <path d="M40 230 q14 -8 28 0 q14 8 28 0" fill="none" stroke="#f4f1ea" stroke-width="1.6" opacity=".7"/>
+            <path d="M300 250 q14 -8 28 0 q14 8 28 0" fill="none" stroke="#f4f1ea" stroke-width="1.6" opacity=".5"/>
+          </svg>
+          <div class="veil"></div>
+        </div>
+        <div class="work-cap">
+          <h3>海辺の集会所</h3>
+          <span class="tag en">2020 / 高知</span>
+        </div>
+        <p class="work-desc">大屋根一枚でつくる、漁村の寄り合いのための架構。</p>
+        <span class="more en">View</span>
+      </article>
+
+    </div>
+  </div>
+</section>
+
+<!-- ================= Philosophy ================= -->
+<section id="philosophy">
+  <div class="inner">
+    <div class="sec-head reveal">
+      <span class="num" style="color:#c8875f;">02</span>
+      <h2>設計哲学</h2>
+      <span class="en en-label">Philosophy</span>
+    </div>
+
+    <p class="phi-lead reveal">
+      建築は、壁や屋根をつくる仕事ではなく、その内側に生まれる「何もない場所」をつくる仕事だと考えています。
+      MINKAは、空間・光・時間という三つの素材を図面の最初の一本の線から扱います。
+    </p>
+
+    <div class="phi-grid">
+      <div class="phi-item reveal">
+        <span class="p-num en">01</span>
+        <h3>余白</h3>
+        <p class="p-en en">Ma — Emptiness</p>
+        <p>使い道の決まっていない場所こそが、暮らしの変化を受けとめます。廊下より広く、部屋より曖昧な「間」を、私たちは意図して残します。</p>
+      </div>
+      <div class="phi-item reveal">
+        <span class="p-num en">02</span>
+        <h3>光</h3>
+        <p class="p-en en">Hikari — Light</p>
+        <p>照明器具の前に、まず太陽を設計します。深い軒がつくる陰影、障子を透かすやわらかな明るさ。光の質が、素材の質を決めます。</p>
+      </div>
+      <div class="phi-item reveal">
+        <span class="p-num en">03</span>
+        <h3>時間</h3>
+        <p class="p-en en">Toki — Time</p>
+        <p>竣工の日がいちばん美しい建築を、私たちはつくりません。無垢の木や左官の壁は、住まい手とともに歳月を吸い込み、深まっていきます。</p>
+      </div>
+    </div>
+
+    <div class="phi-quote reveal">
+      <blockquote>
+        「間取り」という言葉のとおり、<br>
+        設計とは、間を取ること。
+      </blockquote>
+      <cite class="en">MINKA Architects</cite>
+    </div>
+  </div>
+</section>
+
+<!-- ================= Office ================= -->
+<section id="office">
+  <div class="inner">
+    <div class="sec-head reveal">
+      <span class="num">03</span>
+      <h2>事務所</h2>
+      <span class="en en-label">Office</span>
+    </div>
+
+    <div class="profile reveal">
+      <div class="profile-art" aria-hidden="true">
+        <svg viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice">
+          <rect width="300" height="400" fill="#ded7c8"/>
+          <rect x="0" y="300" width="300" height="100" fill="#c2b69c"/>
+          <rect x="60" y="120" width="180" height="180" fill="#f2ede2" stroke="#3a352d" stroke-width="1.4"/>
+          <rect x="50" y="110" width="200" height="12" fill="#3a352d"/>
+          <rect x="86" y="160" width="50" height="140" fill="#7d7462"/>
+          <rect x="164" y="160" width="50" height="90" fill="#d9c9a8"/>
+          <line x1="189" y1="160" x2="189" y2="250" stroke="#3a352d" stroke-width=".9"/>
+          <line x1="164" y1="205" x2="214" y2="205" stroke="#3a352d" stroke-width=".9"/>
+          <circle cx="240" cy="60" r="22" fill="#bf7a52" opacity=".6"/>
+          <path d="M30 300 Q46 250 40 210" fill="none" stroke="#6d7561" stroke-width="2.4"/>
+          <circle cx="38" cy="198" r="18" fill="#6d7561" opacity=".85"/>
+          <circle cx="52" cy="214" r="12" fill="#7d8a6d" opacity=".85"/>
+        </svg>
+      </div>
+      <div class="profile-text">
+        <h3>建築設計事務所 MINKA</h3>
+        <p class="role en">Architecture Office / Tokyo, Yanaka</p>
+        <p>
+          2011年、東京・谷中の築六十年の木造家屋を自ら改修し、事務所を構えました。
+          所員は8名。住宅を設計の原点としながら、図書館・保育園・宿など、
+          「暮らしの延長にある公共」を手がけています。
+        </p>
+        <p>
+          屋号のMINKAは「民家」から。特別な誰かのための建築ではなく、
+          日々の営みをそっと支える、名もなき家々の系譜に連なりたいという意思表明です。
+        </p>
+        <div class="history">
+          2011 — 谷中に事務所設立<br>
+          2019 — 「軒下の図書館」構想開始、日本建築設計大賞 優秀賞<br>
+          2024 — 「回廊の家」東京建築士会 住宅建築賞
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= Contact ================= -->
+<section id="contact">
+  <div class="inner">
+    <div class="sec-head reveal">
+      <span class="num">04</span>
+      <h2>問い合わせ</h2>
+      <span class="en en-label">Contact</span>
+    </div>
+
+    <div class="contact-wrap">
+      <div class="contact-info reveal">
+        <p>
+          住宅の新築・改修から、店舗・公共建築まで。
+          「まだ漠然としている」段階のご相談こそ歓迎します。
+          初回の面談(約90分)は無料です。谷中の事務所で、お茶を飲みながらお話ししましょう。
+        </p>
+        <dl>
+          <div><dt>所在地</dt><dd>〒110-0001 東京都台東区谷中三丁目 みんか荘1F</dd></div>
+          <div><dt>電話</dt><dd>03-5814-2011(平日 10:00–18:00)</dd></div>
+          <div><dt>メール</dt><dd>info@minka-arch.jp</dd></div>
+          <div><dt>最寄り</dt><dd>東京メトロ千代田線「千駄木」駅より徒歩6分</dd></div>
+        </dl>
+      </div>
+
+      <div class="reveal">
+        <form id="contactForm" novalidate>
+          <div class="row">
+            <label for="f-name">お名前<span class="req">必須</span></label>
+            <input type="text" id="f-name" name="name" autocomplete="name" required>
+          </div>
+          <div class="row">
+            <label for="f-email">メールアドレス<span class="req">必須</span></label>
+            <input type="email" id="f-email" name="email" autocomplete="email" required>
+          </div>
+          <div class="row">
+            <label for="f-type">ご相談の種別</label>
+            <select id="f-type" name="type">
+              <option>住宅の新築</option>
+              <option>リノベーション</option>
+              <option>店舗・オフィス</option>
+              <option>公共建築</option>
+              <option>その他</option>
+            </select>
+          </div>
+          <div class="row">
+            <label for="f-msg">ご相談内容<span class="req">必須</span></label>
+            <textarea id="f-msg" name="message" placeholder="土地の有無、ご予算、時期など、わかる範囲で構いません。" required></textarea>
+          </div>
+          <button type="submit" class="submit-btn"><span>送信する</span></button>
+        </form>
+        <div class="form-done" id="formDone" role="status">
+          <strong>ありがとうございます。</strong>
+          お問い合わせを受け付けました。3営業日以内に、担当よりご連絡いたします。
+          お急ぎの場合は 03-5814-2011 までお電話ください。
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= Modal ================= -->
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal-box">
+    <div class="modal-art" id="modalArt" aria-hidden="true"></div>
+    <div class="modal-body">
+      <p class="m-tag en" id="modalTag"></p>
+      <h3 id="modalTitle"></h3>
+      <p id="modalDesc"></p>
+      <dl class="modal-spec" id="modalSpec"></dl>
+      <button class="modal-close" id="modalClose">閉じる</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= Footer ================= -->
+<footer>
+  <div class="foot-inner">
+    <div class="foot-top">
+      <div class="foot-brand">
+        <div class="mark en">MINKA</div>
+        <div class="sub">建築設計事務所 MINKA / 東京・谷中</div>
+      </div>
+      <nav class="foot-nav en" aria-label="フッターナビゲーション">
+        <a href="#works">Works</a>
+        <a href="#philosophy">Philosophy</a>
+        <a href="#office">Office</a>
+        <a href="#contact">Contact</a>
+      </nav>
+    </div>
+    <p class="copyright en">© 2026 masafykun</p>
+  </div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ---------- ヘッダーのスクロール状態 ---------- */
+  var header = document.getElementById("header");
+  var onScroll = function () {
+    if (window.scrollY > 40) {
+      header.classList.add("scrolled");
+    } else {
+      header.classList.remove("scrolled");
+    }
+  };
+  window.addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
+
+  /* ---------- モバイルメニュー ---------- */
+  var menuBtn = document.getElementById("menuBtn");
+  var drawer = document.getElementById("drawer");
+  var toggleMenu = function (open) {
+    var willOpen = (typeof open === "boolean") ? open : !document.body.classList.contains("menu-open");
+    document.body.classList.toggle("menu-open", willOpen);
+    menuBtn.setAttribute("aria-expanded", String(willOpen));
+  };
+  menuBtn.addEventListener("click", function () { toggleMenu(); });
+  drawer.querySelectorAll("a").forEach(function (a) {
+    a.addEventListener("click", function () { toggleMenu(false); });
+  });
+
+  /* ---------- ヒーローの一文字アニメーション ---------- */
+  var heroCopy = document.getElementById("heroCopy");
+  (function splitChars() {
+    var textNode = heroCopy.firstChild; // 「余白に、住まう。」のテキストノード
+    if (!textNode || textNode.nodeType !== 3) return;
+    var chars = textNode.textContent.split("");
+    var frag = document.createDocumentFragment();
+    chars.forEach(function (ch, i) {
+      var span = document.createElement("span");
+      span.className = "char";
+      span.textContent = ch;
+      span.style.animationDelay = (0.25 + i * 0.09) + "s";
+      frag.appendChild(span);
+    });
+    heroCopy.replaceChild(frag, textNode);
+  })();
+
+  /* ---------- スクロール出現 ---------- */
+  var revealEls = document.querySelectorAll(".reveal, .work");
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("shown");
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.15, rootMargin: "0px 0px -8% 0px" });
+    revealEls.forEach(function (el) { io.observe(el); });
+  } else {
+    revealEls.forEach(function (el) { el.classList.add("shown"); });
+  }
+
+  /* ---------- 作品データとモーダル ---------- */
+  var WORKS = [
+    {
+      title: "回廊の家",
+      tag: "2024 / Kyoto / Private House",
+      desc: "京都・西陣の細長い敷地に建つ、夫婦と二人の子どものための住宅。中庭を「口」の字に囲む幅一間半の回廊が、居間・書斎・寝室をつなぎます。回廊は廊下であり、縁側であり、子どもの遊び場でもある——用途を限定しない余白が、家族の距離を季節ごとに編み直します。",
+      spec: [["所在地", "京都府京都市上京区"], ["用途", "専用住宅"], ["構造", "木造2階建"], ["延床面積", "128.4㎡"], ["竣工", "2024年3月"]]
+    },
+    {
+      title: "軒下の図書館",
+      tag: "2023 / Nagano / Public Library",
+      desc: "人口八千人の町の、駅前に建つ小さな図書館。最深9mの軒が本棚と広場のあいだに「軒下」という中間領域をつくり、貸出カードのない人も、雨の日の高校生も、市場帰りの人も、本のそばに腰を下ろせます。構造材はすべて町有林の唐松。町の山が、町の屋根になりました。",
+      spec: [["所在地", "長野県北安曇郡"], ["用途", "図書館・交流施設"], ["構造", "木造平屋(大断面集成材)"], ["延床面積", "812.6㎡"], ["竣工", "2023年10月"]]
+    },
+    {
+      title: "三層の茶室",
+      tag: "2023 / Kanazawa / Tea House",
+      desc: "金沢の茶道家元のための、垂直に積層する三つの茶席。一階は立礼の広間、二階は四畳半、最上階は二畳台目の小間。上るほどに天井は低く、光は絞られ、市中の喧騒が遠のいていきます。エレベーターのないこの塔を「にじり上がる」行為そのものが、露地の代わりです。",
+      spec: [["所在地", "石川県金沢市"], ["用途", "茶室・稽古場"], ["構造", "木造3階建"], ["延床面積", "96.2㎡"], ["竣工", "2023年5月"]]
+    },
+    {
+      title: "白壁のアトリエ",
+      tag: "2022 / Tokyo / Atelier",
+      desc: "日本画家のための仕事場。北向きのハイサイドライトだけで描画面を照らし、直射光は一切入れません。漆喰の白壁は反射板であり、キャンバスの背景であり、完成した絵の最初の展示壁でもあります。切妻の大屋根の下、床は一段掘り込んだ土間。絵具と墨の匂いが、静かに沈殿します。",
+      spec: [["所在地", "東京都小金井市"], ["用途", "アトリエ・住宅"], ["構造", "木造平屋"], ["延床面積", "84.5㎡"], ["竣工", "2022年11月"]]
+    },
+    {
+      title: "中庭のオフィス",
+      tag: "2021 / Fukuoka / Office",
+      desc: "創業百年の織物会社の新社屋。執務空間のまんなかをくり抜き、シマトネリコを一本植えました。全席から木が見え、打ち合わせは木陰で、昼食は縁台で。空調に頼らない通風と、葉群れが落とす木漏れ日が、働く時間の質を変えます。竣工後、離職率は三分の一になったそうです。",
+      spec: [["所在地", "福岡県福岡市"], ["用途", "事務所"], ["構造", "鉄骨造2階建"], ["延床面積", "486.0㎡"], ["竣工", "2021年7月"]]
+    },
+    {
+      title: "海辺の集会所",
+      tag: "2020 / Kochi / Community Hall",
+      desc: "台風常襲地帯の漁村に建つ寄り合い所。集落の大工とともに架けた木造の大屋根一枚が、集会・網の修理・盆踊りの櫓・災害時の避難所と、あらゆる営みを受けとめます。壁は最小限、建具はすべて引き込み式。海からの風が抜けるとき、この建築は屋根のある広場になります。",
+      spec: [["所在地", "高知県幡多郡"], ["用途", "集会所・避難施設"], ["構造", "木造平屋"], ["延床面積", "214.8㎡"], ["竣工", "2020年4月"]]
+    }
+  ];
+
+  var modal = document.getElementById("modal");
+  var modalArt = document.getElementById("modalArt");
+  var modalTag = document.getElementById("modalTag");
+  var modalTitle = document.getElementById("modalTitle");
+  var modalDesc = document.getElementById("modalDesc");
+  var modalSpec = document.getElementById("modalSpec");
+  var modalClose = document.getElementById("modalClose");
+  var lastFocused = null;
+
+  function openModal(index) {
+    var data = WORKS[index];
+    if (!data) return;
+    lastFocused = document.activeElement;
+
+    var card = document.querySelector('.work[data-work="' + index + '"]');
+    var svg = card ? card.querySelector(".thumb svg") : null;
+    modalArt.innerHTML = svg ? svg.outerHTML : "";
+
+    modalTag.textContent = data.tag;
+    modalTitle.textContent = data.title;
+    modalDesc.textContent = data.desc;
+
+    modalSpec.innerHTML = "";
+    data.spec.forEach(function (pair) {
+      var row = document.createElement("div");
+      var dt = document.createElement("dt");
+      var dd = document.createElement("dd");
+      dt.textContent = pair[0];
+      dd.textContent = pair[1];
+      row.appendChild(dt);
+      row.appendChild(dd);
+      modalSpec.appendChild(row);
+    });
+
+    modal.classList.add("open");
+    document.body.style.overflow = "hidden";
+    modalClose.focus();
+  }
+
+  function closeModal() {
+    modal.classList.remove("open");
+    document.body.style.overflow = "";
+    if (lastFocused && lastFocused.focus) lastFocused.focus();
+  }
+
+  document.querySelectorAll(".work").forEach(function (card) {
+    var idx = parseInt(card.getAttribute("data-work"), 10);
+    card.addEventListener("click", function () { openModal(idx); });
+    card.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        openModal(idx);
+      }
+    });
+  });
+
+  modalClose.addEventListener("click", closeModal);
+  modal.addEventListener("click", function (e) {
+    if (e.target === modal) closeModal();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") {
+      if (modal.classList.contains("open")) closeModal();
+      if (document.body.classList.contains("menu-open")) toggleMenu(false);
+    }
+  });
+
+  /* ---------- 問い合わせフォーム(デモ送信) ---------- */
+  var form = document.getElementById("contactForm");
+  var formDone = document.getElementById("formDone");
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var name = document.getElementById("f-name");
+    var email = document.getElementById("f-email");
+    var msg = document.getElementById("f-msg");
+    var fields = [name, email, msg];
+    var ok = true;
+    fields.forEach(function (f) {
+      if (!f.value.trim()) {
+        f.style.borderBottomColor = "var(--accent)";
+        ok = false;
+      } else {
+        f.style.borderBottomColor = "";
+      }
+    });
+    if (!ok || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim())) {
+      if (email.value.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim())) {
+        email.style.borderBottomColor = "var(--accent)";
+      }
+      return;
+    }
+    form.style.display = "none";
+    formDone.classList.add("visible");
+  });
+})();
+</script>
+</body>
+</html>
